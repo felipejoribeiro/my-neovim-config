@@ -8,11 +8,9 @@ return {
     local conform = require('conform')
 
     -- INFO: keymaps
-    MAPKEY(
-      'n',
-      'gf',
-      '<cmd>lua conform.format({lsp_fallback = true, async = false, timeout_ms = 500})<CR>'
-    )
+    vim.keymap.set('n', 'gf', function()
+      conform.format({ lsp_fallback = true, async = false, timeout_ms = 500 })
+    end, { desc = 'Format buffer' })
 
     local python_formatter = CHECK_RUFF() and { 'ruff_format' } or { 'black', 'isort' }
 
@@ -31,11 +29,14 @@ return {
         go = { 'gofumpt', 'goimports-reviser', 'golines' },
         sql = { 'sqlfmt' }, -- WARNING: install sqlfmt
       },
-      format_after_save = {
-        lsp_fallback = true,
-        async = true,
-        timeout_ms = 500,
-      },
+      -- skipped while reviewing a PR (vim.g.disable_autoformat, see core/pr_review.lua),
+      -- so saving a file under review never adds formatting-only hunks
+      format_after_save = function(bufnr)
+        if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+          return
+        end
+        return { lsp_fallback = true, async = true, timeout_ms = 500 }
+      end,
     })
   end,
 }

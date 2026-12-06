@@ -26,6 +26,35 @@ return {
     -- loads vscode style snippets from installed plugins (e.g. friendly-snippets)
     require('luasnip.loaders.from_vscode').lazy_load()
 
+    -- Conventional Comments (conventionalcomments.org) for PR review comments.
+    -- Only offered in scratch markdown buffers (ghlite's comment editor), not in notes.
+    do
+      local s, t, i = luasnip.snippet, luasnip.text_node, luasnip.insert_node
+      local function in_comment_editor()
+        return vim.bo.buftype == 'nofile'
+      end
+      local cond = { condition = in_comment_editor, show_condition = in_comment_editor }
+      local function label(trig, text, desc)
+        return s({ trig = trig, desc = desc }, { t(text), i(0) }, cond)
+      end
+      luasnip.add_snippets('markdown', {
+        label('iss', 'issue (blocking): ', 'Conventional Comments: issue'),
+        label('sug', 'suggestion (non-blocking): ', 'Conventional Comments: suggestion'),
+        label('nit', 'nitpick (non-blocking): ', 'Conventional Comments: nitpick'),
+        label('que', 'question: ', 'Conventional Comments: question'),
+        label('pra', 'praise: ', 'Conventional Comments: praise'),
+        label('tod', 'todo: ', 'Conventional Comments: todo'),
+        label('cho', 'chore: ', 'Conventional Comments: chore'),
+        label('tho', 'thought: ', 'Conventional Comments: thought'),
+        label('not', 'note (non-blocking): ', 'Conventional Comments: note'),
+        s(
+          { trig = 'sgg', desc = 'GitHub suggestion block' },
+          { t({ 'suggestion: ', '```suggestion', '' }), i(0), t({ '', '```' }) },
+          cond
+        ),
+      })
+    end
+
     cmp.setup({
       -- INFO: keymaps
       mapping = cmp.mapping.preset.insert({

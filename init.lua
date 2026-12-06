@@ -128,6 +128,11 @@ vim.diagnostic.config({
 -- keyword keys
 opt.iskeyword = opt.iskeyword + '-' -- treat dash separated words as a word text object"
 
+-- diffs: histogram aligns moved/refactored code better (0.12 defaults already add
+-- linematch, inline:char and indent-heuristic)
+opt.diffopt:append('algorithm:histogram')
+
 -- loading configs
 require('core.keymaps')
 require('core.lazy')
+require('core.pr_review')
